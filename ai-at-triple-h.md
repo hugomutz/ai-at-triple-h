@@ -202,3 +202,29 @@ At the start there was no system to build on. Every process was manual.
   - Accounting, payroll, CRM, card processor, bank feed, email, SMS, GPS and truck cameras.
 - **Backups**
   - Encrypted nightly off-site backups with automatic restore tests.
+
+---
+
+## Roadmap
+
+Broad intentions, taken from the active project list.
+
+- **Retire the remaining subscriptions**
+  - **CRM:** expand the pilot to staff, then one switch-over day. The old CRM stays read-only for ~90 days, then is cancelled after a full export.
+  - **Jobsite photos:** finish the crew rollout and import the existing archive (~262k photos), then cancel the photo service.
+- **Move to cloud hosting**
+  - Move the main web app off the office PC onto cloud servers, so the CRM can run with no outages from switch-over day.
+- **Go native on mobile**
+  - Convert the iPhone apps from web wrappers to native screens, page by page: the staff app, the owner console and contract processing.
+  - Extend the staff app to iPad.
+- **Finish the paperless job file**
+  - Print every install packet from the platform, and file returned paperwork by scanning.
+  - Bring the tablet audit forms to full production readiness.
+  - Give inspection visits ready-made forms, and generate rebate applications automatically.
+- **Widen rebate and payment coverage**
+  - Add a second utility's percentage-based rebate type.
+  - Extend online payment links to the second company.
+  - Send customers a guided photo link to collect equipment photos for rebate pre-approval.
+- **Harden the platform**
+  - A backend maintenance campaign across 20 workstreams.
+  - A security camera wall and recordings inside the staff app.
