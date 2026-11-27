@@ -1,10 +1,12 @@
 # Contractor Operations Platform: Technical Overview
 
-An in-house platform that runs day-to-day operations for a residential contracting company, covering sales, scheduling, field crews, payroll, payments and accounting. Built from scratch by one developer using Codex.
+I'm the bookkeeper at **Triple H Contracting**, a residential home-improvement and energy-efficiency contractor on Long Island, New York. The company does insulation, roofing and home energy audits for utility rebate programs. Since April 2026 I've used Codex to automate most of my own bookkeeping job, and I'm now almost full time as the company's automation developer.
+
+The company has given me **full authority to reshape day-to-day business activities** and to **use any and all data at my disposal** to do it. This platform is the result: it runs sales, scheduling, field crews, payroll, payments and accounting, and I built it from scratch.
 
 ## Starting Point
 
-There was no system to build on. Every process was manual.
+When I started, there was no system to build on. Every process was manual.
 
 | Before | After |
 |---|---|
