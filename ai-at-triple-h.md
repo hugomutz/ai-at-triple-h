@@ -1,12 +1,10 @@
 # Contractor Operations Platform: Technical Overview
 
-I'm the bookkeeper at **Triple H Contracting**, a residential home-improvement and energy-efficiency contractor on Long Island, New York. The company does insulation, roofing and home energy audits for utility rebate programs. Since April 2026 I've used Codex to automate most of my own bookkeeping job, and I'm now almost full time as the company's automation developer.
-
-The company has given me **full authority to reshape day-to-day business activities** and to **use any and all data at my disposal** to do it. This platform is the result: it runs sales, scheduling, field crews, payroll, payments and accounting, and I built it from scratch.
+An in-house platform that runs day-to-day operations for a residential contracting company: sales, scheduling, field crews, payroll, payments and accounting. One developer built it from scratch using Codex.
 
 ## Starting Point
 
-When I started, there was no system to build on. Every process was manual.
+At the start there was no system to build on. Every process was manual.
 
 | Before | After |
 |---|---|
@@ -37,117 +35,170 @@ When I started, there was no system to build on. Every process was manual.
 
 ## Sales & Customers
 
+- **Phone system**
+  - A company-run phone system with call recording.
+  - Desk-phone caller ID is built from CRM contacts.
 - **Call outcome scoring** (AI)
-  - A local speech model transcribes outbound sales calls within seconds.
-  - Rules label each outcome (reached, voicemail, no answer).
+  - A local speech model transcribes each outbound sales call within seconds of hang-up.
+  - Versioned rules label the outcome: reached, voicemail, or no answer.
   - Results feed a live office scoreboard and a twice-weekly report.
+  - The report holds itself back when fewer than 95% of calls are classified.
 - **Call summaries** (AI)
   - A local language model summarizes and tags recorded calls overnight.
+  - Voicemail transcripts are proofread by the same model.
 - **CRM**
-  - A full mirror of the commercial CRM (~610k records), refreshed nightly and count-checked weekly.
+  - A full mirror of the commercial CRM (~610k records from 38 objects), refreshed nightly and count-checked weekly.
   - Each customer gets one timeline of calls, texts and email.
+  - New leads are checked for duplicates on arrival.
   - Status: pilot.
 - **Appointment checks**
-  - Flags addresses that qualify for extra incentives.
-  - Texts the rep before each visit.
-  - Detects a rep heading to the wrong appointment.
+  - Flags addresses that qualify for extra rebate incentives.
+  - Texts the rep 15 minutes before each visit.
+  - Every 5 minutes, checks whether a rep is heading to the wrong appointment.
 
 ## Proposals & Contracts
 
 - **Proposal intake**
-  - Pulls signed proposals from email every 30 minutes.
-  - Classifies each one (new, signed, revised) and matches it to a job.
+  - Pulls proposals from email every 30 minutes.
+  - Separates proposals from terms sheets and other attachments.
+  - Labels each one as new, newly signed, re-dated or revised, and matches it to a job.
+  - Image analysis checks the customer-signature box.
+- **Email note reading** (AI)
+  - A model suggests a deposit method and follow-ups from the email that came with a proposal.
+  - A suggestion is kept only if it quotes the email word for word.
+  - It never acts on its own.
 - **Scanned proposal reading** (AI)
   - A model transcribes image-only proposals, and every result is flagged for human review.
+  - Local OCR reads handwritten signing dates as a cross-check.
   - Prices and dates are compared by code, never by the model.
-  - Three models were benchmarked before release. The chosen one read 18 of 18 totals correctly.
+  - Three models were benchmarked before release. The chosen one read 18 of 18 totals correctly; the two cheaper models missed 3 and 4.
 - **One-click contract processing**
   - Runs 12 steps automatically:
     - assigns a job number
     - updates the calendar, job sheet and CRM
-    - files the documents
-    - posts invoices to the accounting system and verifies them
+    - files the documents to the job record
+    - posts the customer and invoices to the accounting system, then reads them back
     - generates the tax-exemption certificate
   - 190 contracts have been processed this way.
 
 ## Field Operations
 
 - **Crew scheduling board**
-  - Replaced 10 spreadsheet workbooks.
+  - A weekly grid of trucks, crews, service calls and time off. It replaced 10 spreadsheet workbooks.
   - Validates each assignment against staff availability and pay rates.
   - Pushes assignments to payroll, job costing and shop TVs within ~15 seconds.
 - **Truck tracking**
-  - Shows live GPS positions and ETAs.
-  - Nightly checks against the schedule correct a wrong truck assignment.
+  - Live GPS positions, mileage and ETAs, using truck-safe routing plus traffic.
+  - Nightly checks against the schedule correct a wrong truck assignment under strict rules.
 - **Jobsite photos**
-  - Offline-capable phone capture.
-  - Each photo is stamped with time, location and photographer.
-  - Per-customer galleries with permanent backup.
+  - Offline-capable phone capture that uploads when signal returns.
+  - Each photo is stamped with time, location and photographer, and the original is kept.
+  - Per-customer galleries with tags, markup, a recoverable trash and permanent off-site backup.
+- **Scan filing**
+  - Returned paper job sheets are filed to the right job automatically by a printed page code.
 - **Handwritten materials sheets** (AI)
   - A model reads the crew's quantities twice and suggests a value only when both reads agree.
   - A person confirms every value.
-- **Calendar tagging**
-  - Hourly linking of install events to jobs.
+  - On a 20-sheet test, the two-read rule produced zero wrong suggestions.
+- **Install calendar**
+  - Hourly linking of install events to jobs, adding the job link, rebate and payment schedule.
   - Every write is audited and reversible.
+  - A daily email flags installs missing a required inspection.
 
 ## Time & Payroll
 
 - **Missing-punch texts**
-  - Texts any employee with an incomplete timecard each evening.
-  - A rule-based parser reads the reply, and the correction is written back to the payroll system.
-  - **90%** of corrections (249 of 277) land within 15 minutes.
+  - Each evening, texts any employee with an incomplete timecard.
+  - A rule-based parser reads the reply.
+  - The system re-checks the payroll system before writing the correction back.
+  - **90%** of corrections (249 of 277) land within 15 minutes of the reply.
 - **Crew presence check** (AI)
-  - Local face recognition on in-cab truck camera clips confirms who rode in which truck.
-  - Results appear beside each timecard for review.
+  - Each night, in-cab truck camera clips are pulled for every GPS trip.
+  - Local face recognition confirms who rode in which truck.
+  - Uncertain matches go to a review screen for a person to confirm.
+- **Timecard review**
+  - A weekly page places every punch beside GPS and camera evidence.
+  - Corrections post to the payroll system through a guarded API with readback.
 - **Payroll posting and commissions**
   - Reads the payroll report and books it to accounting.
   - Calculates commissions with a deduction ledger.
+  - Produces a nightly wage and commission forecast.
 
 ## Payments & Accounting
 
 - **Unified payments**
-  - Card, check, bank transfer, app payments and loan funding land in one queue.
-  - Each payment gets a job match, then posts to accounting and the CRM, with a readback check.
+  - Card, check, bank transfer, app payments, cash and loan funding land in one queue.
+  - Each payment gets a job match and a deposit or balance classification.
+  - Postings to accounting and the CRM run through one durable queue with readback checks.
+  - Payments for a second company are routed to its own books.
 - **Card payments**
-  - Imported every 30 minutes.
+  - Imported every 30 minutes on weekdays.
   - The deposit is posted automatically once the bank feed confirms it.
 - **Check scanning** (AI)
   - Local OCR reads the payer name and suggests the job.
+  - A person applies the payment.
 - **Utility rebate payments** (AI)
-  - Screenshot payment reports are read by local OCR.
+  - Payment-report emails are checked every 5 minutes, and local OCR reads screenshot reports.
   - Nothing posts until the rows match the report total.
+  - Each row is matched to one job, and the deposit is matched to the bank feed.
+  - Payments, deposits, invoices and the CRM are updated automatically. Ambiguous rows go to a person.
   - **78** reports processed.
+- **Refunds**
+  - Card refunds are linked to the original payment, with refundable-amount checks and duplicate recovery.
 - **Vendor bills**
-  - Bills are pulled from email and scans and split into expense categories.
-  - A person approves each one before it posts.
+  - Bills are pulled from email and scans twice a day and split into expense categories by fixed rules.
+  - A person approves each one, and the posted bill is read back to confirm it.
+- **Supplier reconciliation**
+  - Matches supplier payments against open bills and generates the accounting entries.
 - **Cash monitoring**
-  - Daily cash position and forecast.
+  - Cash position and forecast from the bank feed, three times each weekday.
   - Weekday alerts for missing payments and pricing mismatches.
 - **Online payment links**
-  - Standalone customer payment pages with health monitoring and daily backups.
+  - Standalone customer payment pages.
+  - Sync every 15 minutes, a health check every 5 minutes and daily backups.
 
 ## Rebates & Energy Audits
 
 - **Tablet audit form**
   - Replaced a third-party form service.
   - Builds the audit workbook, the report PDF and the rebate application.
+  - Fills the auditor's audit and mileage ledgers.
 - **Utility portal automation**
-  - A browser robot creates and tracks rebate projects in the utility's portal.
+  - A browser robot creates rebate projects in the utility's portal, journaling every step.
+  - A daily mirror of portal status.
+- **Rebate tracker**
+  - Shows each rebate job's stage, from application through payment.
 - **Equipment tag reading** (AI)
-  - A model reads equipment nameplate photos.
-  - Tested on 66 real photos. Status: built, not yet enabled.
+  - A model reads equipment nameplate photos into the audit form.
+  - Tested on 66 real photos across three models. Status: built, not yet enabled.
 
-## Purchasing & Reporting
+## Purchasing & Inventory
 
-- **Materials and inventory**
-  - Weekly per-job quantities, totaled by install week against stock to produce orders.
+- **Materials planning**
+  - Per-job material quantities, entered beside the customer proposal and priced from the cost sheet.
+- **Orders and inventory**
+  - Quantities are totaled by install week against on-hand stock to produce the weekly order.
 - **Supplier price catalog**
   - Crawled weekly into a local database.
-- **Office dashboards**
-  - Live sales, rep performance, crew and production screens on office TVs.
+
+## Reporting
+
+- **Office TV dashboards**
+  - Sales board, per-rep performance (sales, leads, closing rate, average sale, goal progress), crew assignments and a live production map.
+  - Refreshed every 5 minutes. Only approved screens can open them, so the crew TV never shows sales figures.
+- **Owner console**
+  - Operations dashboard, payments, financial snapshots and timecard tools, on web and iPhone.
 
 ## Infrastructure
 
-- **Hosting:** a single office PC running web services behind a secure tunnel.
-- **Automation:** about 63 Windows scheduled tasks, 21 Linux timers and 11 always-on services.
-- **Backups:** encrypted off-site backups with automatic restore tests.
+- **Stack**
+  - Python (FastAPI), TypeScript/React, SwiftUI/UIKit.
+  - SQLite and PostgreSQL.
+- **Hosting**
+  - A single office PC (Windows + Linux) serving web apps through a secure tunnel.
+- **Automation**
+  - About 63 Windows scheduled tasks, 21 Linux timers and 11 always-on services.
+- **Integrations**
+  - Accounting, payroll, CRM, card processor, bank feed, email, SMS, GPS and truck cameras.
+- **Backups**
+  - Encrypted nightly off-site backups with automatic restore tests.
