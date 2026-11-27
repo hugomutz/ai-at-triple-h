@@ -1,6 +1,18 @@
 # Contractor Operations Platform: Technical Overview
 
-An in-house platform that runs day-to-day operations for a residential contracting company, covering sales, scheduling, field crews, payroll, payments and accounting. Built with Codex.
+An in-house platform that runs day-to-day operations for a residential contracting company, covering sales, scheduling, field crews, payroll, payments and accounting. Built from scratch by one developer using Codex.
+
+## Starting Point
+
+There was no system to build on. Every process was manual.
+
+| Before | After |
+|---|---|
+| No job IDs, so nothing tied a sale, crew, payment and invoice together | Every job gets an ID at contract signing, and every system keys off it |
+| No central job view; data lived in spreadsheets, email and paper | Web and iPhone apps show one record per job and customer |
+| Every payment entered and posted by hand | Payments are imported on a schedule, matched to jobs and posted with readback checks |
+| Contracts retyped into accounting, the calendar and job sheets | One click turns a reviewed contract into a booked job |
+| Crews scheduled in spreadsheets; timecards fixed by phone | A scheduling board feeds payroll, and timecard fixes happen by text |
 
 **Legend:** **(AI)** marks a feature where a model reads or interprets input at runtime. Model output is always checked by code or confirmed by a person before anything is saved. All other features are deterministic software.
 
